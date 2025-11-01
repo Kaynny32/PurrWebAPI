@@ -2,7 +2,6 @@ import 'package:flutter/material.dart' hide ErrorWidget;
 import 'package:provider/provider.dart';
 import '../providers/weather_provider.dart';
 import '../widgets/weather_card.dart';
-import '../widgets/search_field.dart';
 import '../widgets/error_widget.dart';
 import '../widgets/loading_widget.dart';
 
@@ -14,54 +13,56 @@ class HomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Погода'),
-        backgroundColor: Colors.blue,
-        foregroundColor: Colors.white,
-        elevation: 2,
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.refresh),
-            onPressed: () {
-              final provider = Provider.of<WeatherProvider>(context, listen: false);
-              provider.refreshWeather();
-            },
-            tooltip: 'Обновить',
-          ),
-        ],
-      ),
-      body: Padding(
-        padding: const EdgeInsets.all(16.0),
+      backgroundColor: Colors.black,
+
+      body: SafeArea(
         child: Column(
+          
           children: [
-            // Поле поиска
-            _buildSearchField(context),
-            
-            const SizedBox(height: 20),
-            
-            // Контент в зависимости от состояния
-            Expanded(
-              child: Consumer<WeatherProvider>(
-                builder: (context, provider, child) {
-                  switch (provider.state) {
-                    case WeatherState.initial:
-                    case WeatherState.loading:
-                      return const LoadingWidget();
-                    
-                    case WeatherState.error:
-                      return ErrorWidget(
-                        message: provider.error,
-                        onRetry: () => provider.refreshWeather(),
-                      );
-                    
-                    case WeatherState.loaded:
-                      return WeatherCard(weather: provider.weatherData!);
-                  }
-                },
+            Align(
+              alignment: AlignmentGeometry.topCenter,
+              child: SizedBox(
+                width: 300,
+                height: 75,
+                child: _buildSearchField(context)
+              ),
+            ),
+
+            Align(
+              alignment: AlignmentGeometry.center,
+              child: SizedBox(
+                width: MediaQuery.of(context).size.width * 0.85,              
+                child: Consumer<WeatherProvider>(
+                  builder: (context, provider, child) {
+                    switch (provider.state) {
+                      case WeatherState.initial:
+                      case WeatherState.loading:
+                        return LoadingWidget();
+                      
+                      case WeatherState.error:
+                        return ErrorWidget(
+                          message: provider.error,
+                          onRetry: () => provider.refreshWeather(),
+                        );
+                      
+                      case WeatherState.loaded:
+                        return WeatherCard(weather: provider.weatherData!);
+                    }
+                  },
+                ),
               ),
             ),
           ],
-        ),
+        )      
+      ),
+
+      floatingActionButton: FloatingActionButton(
+        onPressed:(){
+          final provider = Provider.of<WeatherProvider>(context, listen: false);
+          provider.refreshWeather();
+        }, 
+        backgroundColor: Colors.grey, 
+        child: Icon(Icons.autorenew_sharp, color: Colors.white,),
       ),
     );
   }
@@ -69,16 +70,51 @@ class HomeScreen extends StatelessWidget {
   Widget _buildSearchField(BuildContext context) {
     return Consumer<WeatherProvider>(
       builder: (context, provider, child) {
-        return SearchField(
+        return TextField(
+          style: TextStyle(color: Colors.white),
           controller: _searchController,
-          onSearch: (city) {
+          decoration: InputDecoration(
+            
+            hintText: 'Введите город...',
+            hintStyle: TextStyle(color: Colors.white),
+            border: const UnderlineInputBorder(
+              borderSide: BorderSide(color: Colors.grey),
+            ),
+            enabledBorder: const UnderlineInputBorder(
+              borderSide: BorderSide(color: Colors.grey),
+            ),
+            focusedBorder: const UnderlineInputBorder(
+              borderSide: BorderSide(color: Colors.blue, width: 2),
+            ),
+            suffixIcon: provider.isLoading
+                ? const Padding(
+                    padding: EdgeInsets.all(8.0),
+                    child: SizedBox(
+                      width: 16,
+                      height: 16,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                      ),
+                    ),
+                  )
+                : IconButton(
+                    icon: Icon(Icons.search, color: Colors.white,),
+                    onPressed: () {
+                      if (_searchController.text.trim().isNotEmpty) {
+                        provider.loadWeather(_searchController.text.trim());
+                        _searchController.clear();
+                        FocusManager.instance.primaryFocus?.unfocus();
+                      }
+                    },
+                  ),
+          ),
+          onSubmitted: (city) {
             if (city.trim().isNotEmpty) {
               provider.loadWeather(city.trim());
               _searchController.clear();
               FocusManager.instance.primaryFocus?.unfocus();
             }
           },
-          isLoading: provider.isLoading,
         );
       },
     );

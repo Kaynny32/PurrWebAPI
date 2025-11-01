@@ -13,22 +13,22 @@ class WeatherCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return SingleChildScrollView(
       child: Card(
+        color: Colors.grey,
         elevation: 8,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(30),
         ),
         child: Padding(
           padding: const EdgeInsets.all(24.0),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              // Город и страна
               Text(
                 '${weather.city}, ${weather.country}',
                 style: TextStyle(
                   fontSize: 24,
                   fontWeight: FontWeight.bold,
-                  color: Colors.blue[800],
+                  color: Colors.white,
                 ),
                 textAlign: TextAlign.center,
               ),
@@ -44,27 +44,25 @@ class WeatherCard extends StatelessWidget {
                     width: 80,
                     height: 80,
                     errorBuilder: (context, error, stackTrace) => 
-                        const Icon(Icons.cloud, size: 64, color: Colors.blue),
+                      Icon(Icons.cloud, size: 64, color: Colors.white),
                   ),
-                  const SizedBox(width: 16),
+                  SizedBox(width: 16),
                   Text(
                     '${weather.temperature.round()}°C',
-                    style: const TextStyle(fontSize: 48, fontWeight: FontWeight.w300),
+                    style:  TextStyle(fontSize: 48, fontWeight: FontWeight.w300,color: Colors.white),
                   ),
                 ],
               ),
               
-              const SizedBox(height: 16),
-              
-              // Описание погоды
+              SizedBox(height: 16),
+
               Text(
                 weather.condition,
-                style: TextStyle(fontSize: 18, color: Colors.grey[700]),
+                style: TextStyle(fontSize: 18, color: Colors.white),
               ),
               
               const SizedBox(height: 32),
-              
-              // Дополнительная информация
+
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceAround,
                 children: [
@@ -75,8 +73,7 @@ class WeatherCard extends StatelessWidget {
               ),
               
               const SizedBox(height: 24),
-              
-              // Время обновления
+
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
@@ -84,7 +81,7 @@ class WeatherCard extends StatelessWidget {
                   const SizedBox(width: 8),
                   Text(
                     'Обновлено: ${_formatTime(weather.lastUpdated)}',
-                    style: const TextStyle(color: Colors.grey, fontSize: 14),
+                    style: const TextStyle(color: Colors.white, fontSize: 14),
                   ),
                 ],
               ),
@@ -98,16 +95,16 @@ class WeatherCard extends StatelessWidget {
   Widget _buildWeatherInfo(String label, String value, IconData icon) {
     return Column(
       children: [
-        Icon(icon, size: 32, color: Colors.blue),
-        const SizedBox(height: 8),
+        Icon(icon, size: 32, color: Colors.white),
+        SizedBox(height: 8),
         Text(
           value,
-          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+          style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white),
         ),
-        const SizedBox(height: 4),
+        SizedBox(height: 4),
         Text(
           label,
-          style: const TextStyle(fontSize: 12, color: Colors.grey),
+          style: TextStyle(fontSize: 12, color: Colors.white),
         ),
       ],
     );
